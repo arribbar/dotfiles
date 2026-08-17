@@ -12,6 +12,8 @@ brew "coreutils"
 brew "deno"
 # Tool for exploring each layer in a docker image
 brew "dive"
+# GitHub command-line tool
+brew "gh"
 # Tcl/Tk UI for the git revision control system
 brew "git-gui"
 # Library to load and enumerate PKCS#11 modules
@@ -84,7 +86,6 @@ cask "deezer"
 cask "discord", args: { appdir: "/Applications" }
 # App to build and share containerised applications and microservices
 cask "docker-desktop"
-cask "dozer", args: { appdir: "/Applications" }
 # Web browser
 cask "firefox", args: { appdir: "/Applications" }
 # Web browser
@@ -109,8 +110,6 @@ cask "monitorcontrol", args: { appdir: "/Applications" }
 cask "ngrok", args: { appdir: "/Applications" }
 # App to write, plan, collaborate, and get organised
 cask "notion", args: { appdir: "/Applications" }
-# RDP client
-cask "parallels-client"
 # Home media player
 cask "plex"
 # GUI client for PostgreSQL databases
@@ -123,6 +122,8 @@ cask "rectangle", args: { appdir: "/Applications" }
 cask "signal", args: { appdir: "/Applications" }
 # Team communication and collaboration software
 cask "slack", args: { appdir: "/Applications" }
+# Menu bar manager
+cask "thaw"
 # Open-source code editor
 cask "visual-studio-code", args: { appdir: "/Applications" }
 # Multimedia player
