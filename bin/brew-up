@@ -28,6 +28,34 @@ step() {
   fi
 }
 
+# `mas` misses App Store apps that Spotlight has not (re)indexed, e.g. right
+# after `mas upgrade`, so the dump drops them. Put back any removed `mas` line
+# whose app is still in /Applications.
+keep_installed_mas() {
+  local line name
+  local -a keep names
+  for line in ${(f)"$(git -C "$DOTFILES" diff -U0 -- Brewfile | sed -n 's/^-\(mas ".*\)$/\1/p')"}; do
+    name=${${line#mas \"}%%\"*}
+    [[ -d "/Applications/$name.app" ]] && keep+=("$line") && names+=("$name")
+  done
+  (( ${#keep} )) || return 0
+  # insert after the last `mas` line (or at the end); multi-line value goes
+  # through the environment because BSD awk rejects newlines in -v
+  if ADD="${(F)keep}" awk '
+    NR == FNR { if (/^mas /) last = FNR; next }
+    { print }
+    FNR == last { print ENVIRON["ADD"] }
+    END { if (!last) print ENVIRON["ADD"] }
+  ' "$BREWFILE" "$BREWFILE" > "$BREWFILE.tmp" && mv "$BREWFILE.tmp" "$BREWFILE"
+  then
+    print "Kept App Store apps missed by mas: ${(j:, :)names}"
+  else
+    rm -f "$BREWFILE.tmp"
+    print "Could not restore App Store apps missed by mas: ${(j:, :)names}"
+    return 1
+  fi
+}
+
 {
   print "===== brew-up $(date '+%Y-%m-%d %H:%M:%S')"
 
@@ -45,6 +73,7 @@ step() {
 
   if (( DUMP )); then
     step "Refresh Brewfile" brew bundle dump --file="$BREWFILE" --force
+    keep_installed_mas || failed+=("Keep App Store apps in Brewfile")
     if git -C "$DOTFILES" diff --quiet -- Brewfile; then
       print "\nBrewfile unchanged."
     else
