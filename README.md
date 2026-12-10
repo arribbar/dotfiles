@@ -100,10 +100,13 @@ Steps that fail are listed at the end; the full log is in
 `~/Library/Logs/brew-up.log`. Use `brew-up --no-dump` to leave the Brewfile
 alone.
 
-macOS updates stay manual (they need your password):
+macOS updates stay manual (they need your password). `dot` only lists them;
+install with:
 
 ```bash
 sudo softwareupdate -ia
+# or, as part of dot:
+DOT_SOFTWAREUPDATE=1 dot
 ```
 
 ### Weekly reminder

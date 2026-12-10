@@ -35,7 +35,7 @@
 [help]
         autocorrect = 1
 [commit]
-	template = /Users/bart/.dotfiles/git/git_commit_msg.txt
+	template = ~/.dotfiles/git/git_commit_msg.txt
 [color]
         ui = always
 [color "branch"]
@@ -56,6 +56,3 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
-[user]
-	name = Bart Arribe
-	email = bart.arribe@previa-medical.com

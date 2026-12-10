@@ -1,7 +1,14 @@
-# The Brewfile handles Homebrew-based app and library installs, but there may
-# still be updates and installables in the Mac App Store. There's a nifty
-# command line interface to it that we can use to just install everything, so
-# yeah, let's do that.
+# macOS system updates.
+#
+# Run by `dot` / `script/install`. By default only lists pending updates, so
+# `dot` never blocks on a sudo prompt or installs an OS update by surprise.
+# To install them in the same run:  DOT_SOFTWAREUPDATE=1 dot
 
-echo "› sudo softwareupdate -i -a"
-sudo softwareupdate -i -a
+if [ "$DOT_SOFTWAREUPDATE" = "1" ]
+then
+  echo "› sudo softwareupdate -i -a"
+  sudo softwareupdate -i -a
+else
+  echo "› softwareupdate -l (install with: sudo softwareupdate -ia)"
+  softwareupdate -l 2>&1 | grep -E '^\s*\*|No new software' || true
+fi
