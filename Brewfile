@@ -1,7 +1,3 @@
-tap "buo/cask-upgrade"
-tap "homebrew/bundle"
-tap "homebrew/cask-fonts"
-tap "homebrew/cask-versions"
 # C parser in Python
 brew "pycparser"
 # C Foreign Function Interface for Python
@@ -74,6 +70,10 @@ brew "yarn"
 cask "1password", args: { appdir: "/Applications" }
 # Application launcher and productivity software
 cask "alfred", args: { appdir: "/Applications" }
+# Android SDK component
+cask "android-platform-tools"
+# Open source IDE for exploring and testing APIs
+cask "bruno"
 # E-books management software
 cask "calibre", args: { appdir: "/Applications" }
 # Server and cloud storage browser
@@ -114,8 +114,6 @@ cask "notion", args: { appdir: "/Applications" }
 cask "plex"
 # GUI client for PostgreSQL databases
 cask "postico"
-# Collaboration platform for API development
-cask "postman", args: { appdir: "/Applications" }
 # Move and resize windows using keyboard shortcuts or snap areas
 cask "rectangle", args: { appdir: "/Applications" }
 # Instant messaging application focusing on security
@@ -134,11 +132,12 @@ cask "whatsapp", args: { appdir: "/Applications" }
 cask "zoom"
 mas "1Password for Safari", id: 1569813296
 mas "CANAL+", id: 694580816
-mas "F5Access", id: 1243219105
-mas "Parallels Client", id: 600925318
 mas "Spark", id: 1176895641
 mas "Speedtest", id: 1153157709
 vscode "anthropic.claude-code"
+vscode "bierner.markdown-checkbox"
+vscode "bierner.markdown-mermaid"
+vscode "bierner.markdown-preview-github-styles"
 vscode "charliermarsh.ruff"
 vscode "christian-kohler.path-intellisense"
 vscode "dbaeumer.vscode-eslint"

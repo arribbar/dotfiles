@@ -1,0 +1,65 @@
+#!/bin/zsh
+#
+# brew-up
+#
+# Update everything managed by Homebrew (formulae, casks, App Store apps),
+# clean up, then refresh the Brewfile so it matches this machine.
+#
+# Usage: brew-up [--no-dump]
+#   --no-dump   skip refreshing the Brewfile
+#
+# Log: ~/Library/Logs/brew-up.log
+
+DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
+BREWFILE="$DOTFILES/Brewfile"
+LOG="$HOME/Library/Logs/brew-up.log"
+DUMP=1
+[[ "$1" == "--no-dump" ]] && DUMP=0
+mkdir -p "${LOG:h}"
+
+failed=()
+
+step() {
+  local label="$1"; shift
+  print -P "\n%F{blue}› $label%f"
+  if ! "$@"; then
+    print -P "%F{red}✗ $label failed%f"
+    failed+=("$label")
+  fi
+}
+
+{
+  print "===== brew-up $(date '+%Y-%m-%d %H:%M:%S')"
+
+  step "brew update"                  brew update
+  step "brew upgrade (formulae)"      brew upgrade --formula
+  step "brew upgrade (casks, greedy)" brew upgrade --cask --greedy
+  if command -v mas >/dev/null; then
+    step "mas upgrade (App Store)"    mas upgrade
+  fi
+  step "brew cleanup"                 brew cleanup --prune=all
+  step "brew autoremove"              brew autoremove
+  # doctor exits non-zero on mere warnings: report, never fail
+  print -P "\n%F{blue}› brew doctor%f"
+  brew doctor || true
+
+  if (( DUMP )); then
+    step "Refresh Brewfile" brew bundle dump --file="$BREWFILE" --force
+    if git -C "$DOTFILES" diff --quiet -- Brewfile; then
+      print "\nBrewfile unchanged."
+    else
+      print "\nBrewfile changed (review, then commit):"
+      git -C "$DOTFILES" --no-pager diff --stat -- Brewfile
+    fi
+  fi
+
+  if (( ${#failed} )); then
+    print -P "\n%F{red}Done with errors: ${(j:, :)failed}%f"
+  else
+    print -P "\n%F{green}All up to date.%f"
+  fi
+  (( ${#failed} == 0 ))
+} 2>&1 | tee -a "$LOG"
+
+# exit status of the block, not of tee
+exit ${pipestatus[1]}

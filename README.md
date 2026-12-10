@@ -33,7 +33,7 @@ There's a few special files in the hierarchy.
 
 - **bin/**: Anything in `bin/` will get added to your `$PATH` and be made
   available everywhere.
-- **Brewfile**: This is a list of applications for [Homebrew Cask](http://caskroom.io) to install: things like Chrome and 1Password and Adium and stuff. Might want to edit this file before running any initial setup.
+- **Brewfile**: This is a list of applications for [Homebrew](https://brew.sh) to install (formulae, casks, App Store apps via `mas`, VS Code extensions): things like Chrome and 1Password and Adium and stuff. Might want to edit this file before running any initial setup.
 - **topic/\*.zsh**: Any files ending in `.zsh` get loaded into your
   environment.
 - **topic/path.zsh**: Any file named `path.zsh` is loaded first and is
@@ -84,44 +84,61 @@ dot
 That will apply macOS defaults, make sure Homebrew exists, update Homebrew,
 and run the Homebrew bundle plus the topic installers.
 
-For day-to-day maintenance, the split is usually:
+## Keeping things up to date
+
+One command updates everything managed by Homebrew:
 
 ```bash
-brew update
-brew bundle install --file=~/.dotfiles/Brewfile
-brew upgrade
-brew upgrade --cask
-mas upgrade
+brew-up
+```
+
+It runs `brew update`, upgrades formulae, upgrades casks with `--greedy`
+(self-updating apps included), runs `mas upgrade` for App Store apps, then
+`brew cleanup`, `brew autoremove` and `brew doctor`. Finally it refreshes the
+`Brewfile` from what is installed and shows the diff: review it and commit.
+Steps that fail are listed at the end; the full log is in
+`~/Library/Logs/brew-up.log`. Use `brew-up --no-dump` to leave the Brewfile
+alone.
+
+macOS updates stay manual (they need your password):
+
+```bash
 sudo softwareupdate -ia
 ```
 
-Use `brew upgrade --cask` for GUI apps you want Homebrew to keep aligned,
-and let self-updating apps such as Firefox or Teams update themselves when
-they ship their own updater. In that case Homebrew is still useful to install
-and recover the app, but it is not always the source of truth for the exact
-runtime version.
+### Weekly reminder
+
+`homebrew/install.sh` (run by `dot` / `script/install`) installs a launchd
+agent, `com.dotfiles.brew-outdated`, that runs `bin/brew-outdated-notify`
+every Monday at 09:00. It refreshes Homebrew metadata and shows a macOS
+notification when updates are pending. It installs nothing. Log:
+`~/Library/Logs/brew-outdated.log`.
+
+Trigger it by hand, or remove it:
+
+```bash
+launchctl kickstart gui/$(id -u)/com.dotfiles.brew-outdated
+launchctl bootout gui/$(id -u)/com.dotfiles.brew-outdated
+```
 
 ## Brewfile
-To install or upgrade apps and utilities from the Brewfile:
+To install apps and utilities from the Brewfile (new machine, or after
+pulling changes):
 ```bash
 brew bundle install --file=~/.dotfiles/Brewfile
 ```
 
-Upgrade everything managed by Homebrew:
+`brew-up` keeps the Brewfile in sync with the machine. To find what is
+installed but not listed (and remove it):
 ```bash
-brew cu
+brew bundle cleanup --file=~/.dotfiles/Brewfile          # dry run
+brew bundle cleanup --file=~/.dotfiles/Brewfile --force  # uninstall
 ```
 
-You can also use [mas](https://github.com/mas-cli/mas) for App Store apps.
-
-Homebrew formulae and casks are maintained upstream continuously. In practice,
-that means you should expect new versions to appear regularly, but only after
-your local Homebrew metadata has been refreshed with `brew update` or through
-Homebrew's automatic update mechanism.
-
-For self-updating casks, Homebrew may intentionally skip or defer the upgrade
-if the app already updated itself. That is normal and avoids accidental
-downgrades.
+Pin a formula to keep it from being upgraded:
+```bash
+brew pin <formula>
+```
 
 Some more tips on this [link](https://gist.github.com/ChristopherA/a579274536aab36ea9966f301ff14f3f)
 
