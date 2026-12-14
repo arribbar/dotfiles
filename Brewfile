@@ -34,8 +34,6 @@ brew "libevent"
 brew "libssh2"
 # C library of Git core methods that is re-entrant and linkable
 brew "libgit2"
-# C implementation of a Sass compiler
-brew "libsass"
 # Mac App Store command-line interface
 brew "mas"
 # Open-source, cross-platform JavaScript runtime environment
