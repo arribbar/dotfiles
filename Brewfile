@@ -18,8 +18,6 @@ brew "p11-kit"
 brew "gnutls"
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@1.1"
 # Interpreted, interactive, object-oriented programming language
 brew "python@3.10"
 # Colorize logfiles and command output

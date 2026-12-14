@@ -38,6 +38,8 @@ keep_installed_mas() {
     name=${${line#mas \"}%%\"*}
     [[ -d "/Applications/$name.app" ]] && keep+=("$line") && names+=("$name")
   done
+  # an app installed twice (e.g. an old copy under another name) is dumped twice
+  awk '!/^mas / || !seen[$0]++' "$BREWFILE" > "$BREWFILE.tmp" && mv "$BREWFILE.tmp" "$BREWFILE"
   (( ${#keep} )) || return 0
   # insert after the last `mas` line (or at the end); multi-line value goes
   # through the environment because BSD awk rejects newlines in -v
@@ -56,12 +58,36 @@ keep_installed_mas() {
   fi
 }
 
+# Upgrade outdated casks (greedy), holding back any whose new version needs a
+# newer macOS than this one: otherwise `brew upgrade` fails the whole step.
+# Held casks are upgraded automatically once macOS is recent enough.
+upgrade_casks() {
+  local -a outdated held
+  outdated=(${(f)"$(brew outdated --cask --greedy --quiet)"})
+  (( ${#outdated} )) || { print "No outdated casks."; return 0 }
+  if command -v jq >/dev/null; then
+    held=(${(f)"$(brew info --json=v2 --cask $outdated | jq -r \
+      --argjson v "${$(sw_vers -productVersion)%%.*}" '
+      .casks[]
+      | (.depends_on.macos[">="][0] // "0") as $min
+      | select(($min | split(".")[0] | tonumber) > $v)
+      | "\(.full_token)\t\($min)"')"})
+  fi
+  local entry
+  for entry in $held; do
+    print -P "%F{yellow}Holding ${entry%%$'\t'*}: needs macOS ${entry#*$'\t'}+%f"
+    outdated=(${outdated:#${entry%%$'\t'*}})
+  done
+  (( ${#outdated} )) || return 0
+  brew upgrade --cask --greedy $outdated
+}
+
 {
   print "===== brew-up $(date '+%Y-%m-%d %H:%M:%S')"
 
   step "brew update"                  brew update
   step "brew upgrade (formulae)"      brew upgrade --formula
-  step "brew upgrade (casks, greedy)" brew upgrade --cask --greedy
+  step "brew upgrade (casks, greedy)" upgrade_casks
   if command -v mas >/dev/null; then
     step "mas upgrade (App Store)"    mas upgrade
   fi

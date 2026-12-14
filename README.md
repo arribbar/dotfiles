@@ -93,7 +93,9 @@ brew-up
 ```
 
 It runs `brew update`, upgrades formulae, upgrades casks with `--greedy`
-(self-updating apps included), runs `mas upgrade` for App Store apps, then
+(self-updating apps included; a cask whose new version needs a newer macOS is
+held back, and upgraded once macOS catches up), runs `mas upgrade` for App
+Store apps, then
 `brew cleanup`, `brew autoremove` and `brew doctor`. Finally it refreshes the
 `Brewfile` from what is installed and shows the diff: review it and commit.
 Steps that fail are listed at the end; the full log is in
